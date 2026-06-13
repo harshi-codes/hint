@@ -1,0 +1,61 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  createdAt    DateTime  @default(now())
+  meetings     Meeting[]
+}
+
+model Meeting {
+  id           String              @id @default(uuid())
+  title        String
+  participants Json
+  meetingDate  DateTime
+  transcript   String
+  userId       String
+  user         User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  segments     TranscriptSegment[]
+  actionItems  ActionItem[]
+  createdAt    DateTime            @default(now())
+}
+
+model TranscriptSegment {
+  id        String  @id @default(uuid())
+  meetingId String
+  meeting   Meeting @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  timestamp String
+  speaker   String
+  text      String
+}
+
+model ActionItem {
+  id               String            @id @default(uuid())
+  meetingId        String
+  meeting          Meeting           @relation(fields: [meetingId], references: [id], onDelete: Cascade)
+  task             String
+  assignee         String
+  dueDate          DateTime
+  status           String            @default("PENDING") // Using String instead of Enum since SQLite doesn't support Prisma enums directly
+  createdAt        DateTime          @default(now())
+  reminderHistories ReminderHistory[]
+}
+
+model ReminderHistory {
+  id           String     @id @default(uuid())
+  actionItemId String
+  actionItem   ActionItem @relation(fields: [actionItemId], references: [id], onDelete: Cascade)
+  sentTo       String
+  sentAt       DateTime   @default(now())
+  status       String
+  traceId      String
+}
