@@ -46,7 +46,6 @@ next-env.d.ts
 *.db-shm
 *.db-wal
 /prisma/dev.db
-/prisma/local-pg-data/
 
 # logs
 *.log
